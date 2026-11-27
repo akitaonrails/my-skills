@@ -70,6 +70,10 @@ Last checked 2026-09-17 — humanizer 3.0.0 (up to date), oh-my-opencode-slim
 2.2.21 stable (beta line 3.0.0-beta.13 available), opencode-openai-codex-auth
 4.4.0, agent-browser 0.38.1, all four Claude plugins latest.
 
+## Notes & Assessments
+
+- [Assessment of `obra/superpowers` (`v7.0.2`)](docs/superpowers-assessment.md) — what was adopted into `my-skills`, what was skipped, and why.
+
 ## Rules
 
 `.gitignore` blocks `.venv/`, `__pycache__/`, binaries (`*.pdf`, images,
