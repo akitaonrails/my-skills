@@ -410,6 +410,9 @@ Hosted gates: <results and workflow caveats>
 ### Cons
 - Risks, tradeoffs, and residual uncertainty
 
+### Declined to judge (when anything was set aside)
+- <behavior or concern considered and set aside as out-of-scope — one-line reason; omit if nothing was set aside>
+
 Recommended action: merge as-is | adjust before merge (we make the adjustments) | blocked
 Recommended fix: <smallest clean correction and tests — the maintainer commits we will add>
 If blocked: <true-blocker category (see "Carry-through rule") — evidence — what was tried to unblock it>
@@ -491,7 +494,14 @@ test cannot compile against the base, prove red by reverting only the fix
 inside the head instead.
 
 "Request changes and wait" is not a verdict. When we adjust a PR, comment on
-what we changed and why.
+what we changed and why; when replying to an inline GitHub review comment,
+reply in-thread (`gh api repos/{owner}/{repo}/pulls/{pr}/comments/{id}/replies`)
+rather than posting a top-level PR comment.
+
+When delegating any part of the audit to a reviewer subagent, do not pre-judge
+findings ("don't flag X", "at most Minor"), require a one-line "Declined to
+judge" entry for anything set aside, and forbid the reviewer from spawning
+nested subagents.
 
 **Soft blockers are ours.** Rebasing, conflict resolution, small or medium
 adjustments, missing tests/docs, and small decisions that are easy to make

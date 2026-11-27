@@ -62,6 +62,7 @@ following guards:
 
 ### 1. Pre-Flight Checklist
 - Confirm the current directory is inside a Git repository.
+- Check whether you are already in a linked worktree before creating one: compare `git rev-parse --git-dir` and `git rev-parse --git-common-dir` (resolved to physical paths), and guard against submodules with `git rev-parse --show-superproject-working-tree` (submodules also differ, so treat a submodule as a normal repo, not an existing worktree). Never nest a new worktree inside an already-isolated worktree.
 - Check the current branch, base branch, and dirty/uncommitted state.
 - Inspect the output of `git worktree list` to avoid path or branch conflicts.
 - Ensure the branch name (e.g. `omos/<slug>` or custom project convention) does not already exist locally or on remote.

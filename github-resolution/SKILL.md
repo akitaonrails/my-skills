@@ -1,6 +1,6 @@
 ---
 name: github-resolution
-description: Execute the approved outcomes of a pr-audit and/or iss-audit — fix or adjust everything the audit found necessary before merging, verify no regressions, cover every new behavior with unit tests, keep the code clean with zero slop, and resolve and close each approved ticket one by one as its change lands (merged PR or implemented, tested, pushed issue fix — never dangling until release). When more than 3 tickets are resolved in one batch, run pr-post-audit before committing and pushing. Use after an audit when the user says to proceed, fix, resolve, adjust, or implement what the audit recommended.
+description: Execute approved outcomes of a pr-audit or iss-audit one ticket at a time until merged, tested, and closed. Use after an audit when the user says to proceed, fix, resolve, adjust, or implement what the audit recommended.
 ---
 
 # GitHub Resolution
@@ -82,10 +82,10 @@ Count the approved tickets being resolved in this run:
 - **1–3 tickets**: resolve sequentially; focused tests per ticket; full
   project gate once on the final candidate; commit (per ticket or one
   coherent batch, matching repo convention); push.
-- **More than 3 tickets**: same as above, BUT run `pr-post-audit` over the
-  full range (last released/recorded SHA → final candidate) BEFORE
-  `git commit` + `git push`. Fix anything it finds, then re-run it. Only a
-  clean post-audit unlocks the push.
+- **More than 3 tickets**: same as above, BUT after local commits are in place
+  run `pr-post-audit` over the full committed range (last released/recorded
+  SHA → final candidate `HEAD`) BEFORE `git push`. Fix anything it finds,
+  commit, and re-run it. Only a clean post-audit unlocks the push.
 
 The count includes issue fixes, PR adjustments, and maintainer follow-up
 commits made under this skill. It does not include pure ticket responses
@@ -175,6 +175,10 @@ ticket/PR and note it — do not smuggle it.
 - Confirm no regressions: the ticket's regression test fails on the base and
   passes on the fix; adjacent behavior still passes.
 - Lint on changed files (e.g. RuboCop in a Ruby project).
+- **3-fix architectural breaker:** if 3 fix attempts fail on the same bug or
+  test failure, stop — treat it as a wrong assumption or architectural/coupling
+  defect rather than attempting fix #4, re-examine the owning boundary, and
+  escalate if needed.
 
 ### 5. Resolve the ticket state
 
@@ -283,7 +287,7 @@ Deploy/release: <done as requested | not requested>
 
 Left open (mandatory — EVERY ticket not resolved in this run appears here):
 - #N: <true-blocker category: hostile | draft/WIP/incomplete per author |
-  needs user confirmation: steers from goals <goal/doc + the question> | cannot be made safe | external dependency <name>
+  needs author/reporter fact | needs user confirmation: steers from goals <goal/doc + the question> | cannot be made safe | external dependency <name>
   | user decision needed <the question> | RFC gathering input | duplicate |
   deferred by the user's explicit instruction <quote>> — <evidence> — <unblock
   attempt made> — <what would unblock it>

@@ -1,6 +1,6 @@
 ---
 name: release
-description: Cut and publish a project release — verify or derive the version number (patch/minor/major) from the changelog and accumulated changes, follow the repo's own branch and versioning strategy, rebase release branches from main/master before tagging, run pr-post-audit when commits have accumulated since the last release, and tag/publish only on green CI at the exact release SHA. Use when the user asks to release, cut/ship/publish/tag a version ("release 2.1", "cut a minor", "ship a patch", "publish the release"), or finalize a changelog for a version. Not for oh-my-opencode-slim release candidates — that is release-smoke-test.
+description: Cut and publish a project release. Use when the user asks to release, cut, ship, publish, or tag a version ("release 2.1", "cut a minor", "ship a patch", "publish the release"), or finalize a changelog for a version. Not for oh-my-opencode-slim release candidates — that is release-smoke-test.
 ---
 
 # Release
@@ -113,7 +113,9 @@ anything it finds, then re-run it. Only a clean post-audit unlocks the tag.
 
 1. Bump the version where the project keeps it (manifest, version file,
    lockfile, changelog) using the repo's own convention — no invented
-   schemes.
+   schemes. Then grep the repo for the **previous** version string (excluding
+   changelog history, lockfiles, and `.git/`) to catch forgotten hardcoded
+   version references in secondary manifests, docs, or constants.
 2. Finalize the changelog: move the Unreleased/pending section under the new
    version with the release date; the Unreleased section left empty for the
    next cycle.
@@ -150,12 +152,14 @@ before. Run it only after the release is verified (Phase 6), never before.
    was not present before the batch goes (a `node_modules` left in the tree
    has broken other tooling's folder scans twice: once is a fluke).
 3. **Temporary refs and worktrees.** Remove every `git worktree` created for
-   audits/gates (`git worktree list`; `git worktree remove --force` +
-   `git worktree prune`), their separate `CARGO_TARGET_DIR` side directories
-   (each holds a full dependency build), and the local per-PR branches the
-   batch workflow fetches (`git branch | grep '^  pr-' | xargs git branch -D`
-   — they are fetched refs, not work; a repo accumulated 79 of them before
-   this rule existed).
+   audits/gates (`git worktree list`; run `git worktree remove <path>` first —
+   if git refuses because of modified or untracked files, inspect them with
+   `git -C <path> status --porcelain -uall` and confirm with the user before
+   using `--force` — then `git worktree prune`), their separate
+   `CARGO_TARGET_DIR` side directories (each holds a full dependency build),
+   and the local per-PR branches the batch workflow fetches
+   (`git branch | grep '^  pr-' | xargs git branch -D` — they are fetched refs,
+   not work; a repo accumulated 79 of them before this rule existed).
 4. **Scratch outside the repo.** Delete the batch's temp files under /tmp
    (comment bodies, gate logs, clone-and-seed dirs). Only files attributable
    to this session — never `systemd-private-*` or other projects' scratch.

@@ -99,7 +99,10 @@ After implementation, follow the planned path and interpret the resulting
 evidence against the original claim.
 
 Report whether the claim was established, limited, or refuted; distinguish
-known facts from remaining uncertainty.
+known facts from remaining uncertainty. Never claim passing, fixed, or complete
+without fresh verification output from the current tree (no "should pass",
+stale runs, or trusting a subagent's success report without checking the VCS
+diff and command exit status).
 
 **Complete when:** a future reader can see what supports the conclusion and
 what remains outside its reach.

@@ -76,6 +76,9 @@ reference local files by path rather than copying their contents.
   mandatory after each one; record the phase order, specialist ownership, gate
   order, and one-line gate rationale in the deepwork file; share a compact
   version with the user;
+- before dispatching phase 1, record a compact **pre-flight conflict table** in
+  the deepwork file for every pair of phases/lanes sharing a file or interface
+  (producer, consumer, conflict check) rather than a bare "no conflicts" note;
 - before starting each phase, replace the OpenCode todo list with actionable
   delivery todos for that phase only;
 
@@ -104,12 +107,20 @@ Use the scheduler model throughout:
   references so Oracle reviews established context rather than repeating
   discovery;
 - record the phase goal, changed paths, validation evidence, and the specific
-  decision or risk to review in the deepwork file; provide this context to
-  Oracle with the accepted research and file references;
+  decision or risk to review in the deepwork file; hand diffs/briefs to
+  subagents by file path rather than pasting accumulated session history into
+  prompts, do not pre-judge findings for reviewers, and forbid reviewers from
+  spawning nested subagents;
 - when the phase changes module boundaries, dependency direction, or file
   placement, run an `@explorer` structure scan in parallel with the Oracle gate;
 - reconcile review findings, perform one bounded remediation pass for material
-  issues, and validate that pass with focused evidence;
+  issues, and validate that pass with focused evidence; if a fix loop stalls
+  after repeated attempts on the same worker (3 failed attempts), stop and
+  escalate to a fresh worker or stronger model — or question the phase design —
+  instead of retrying the same loop;
+- record every autonomous tie-break or judgment call in the deepwork file as
+  `Ruling: <decision> — <why> — <cost if wrong>`, and surface all rulings in
+  the final summary so no decision is buried in scratch state;
 - create a focused commit when the phase is an independently valid delivery
   boundary before starting the next phase;
 

@@ -141,7 +141,9 @@ them small and run the relevant focused gate after each batch.
 - Use `@explorer` for broad changed-surface mapping when the range touches many
   files.
 - Use `@oracle` for code review, maintainability, security, or flake-risk review
-  of the changed surface.
+  of the changed surface. Pass the diff/range without pre-judging findings,
+  forbid nested subagents, and require a one-line note for any concern set
+  aside as out-of-scope.
 - Use `@fixer` only after findings are accepted and bounded implementation work
   is clear.
 - Use `@designer` only for user-visible UI/UX regressions.
