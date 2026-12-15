@@ -72,6 +72,7 @@ Last checked 2026-09-17 — humanizer 3.0.0 (up to date), oh-my-opencode-slim
 
 ## Notes & Assessments
 
+- [Hybrid Commercial-Orchestrator + Local-Qwen4 Workflow (`local-qwen`)](docs/local-qwen-orchestration.md) — prepending `/local-qwen` (`$local-qwen` / `use local-qwen:`) to `pr-audit` / `iss-audit` / `github-resolution` prompts across Claude Code, Codex, and Antigravity to keep judgment and reviews on frontier models while offloading multi-turn coding/test loops to local `Qwen4-35B-A3B` on the RTX 5090 (`-38%` commercial cost, `-46%` cached reads, `-26%` peak context in A/B testing).
 - [Assessment of `obra/superpowers` (`v7.0.2`)](docs/superpowers-assessment.md) — what was adopted into `my-skills`, what was skipped, and why.
 
 ## Rules
@@ -88,7 +89,7 @@ be committed here — the repo is public.
 
 ```sh
 mkdir ~/Projects/my-skills/<name>          # add SKILL.md
-for h in ~/.claude/skills ~/.agents/skills ~/.codex/skills ~/opencode/.opencode/skills; do
+for h in ~/.claude/skills ~/.agents/skills ~/.codex/skills ~/.config/opencode/skills ~/opencode/.opencode/skills; do
   ln -s ~/Projects/my-skills/<name> "$h/<name>"
 done
 ```

@@ -1,6 +1,6 @@
 ---
 name: local-qwen
-description: Selective orchestrator-to-local-worker modifier for Claude Code, Codex, and Antigravity. Prepend `/local-qwen` (or `$local-qwen` / `use local-qwen:`) to any multi-ticket or heavy engineering prompt (such as `pr-audit`, `iss-audit`, `github-resolution`, `post-refactor`, or multi-step implementation) to keep planning, adversarial review, branch routing, and sign-off in the commercial deep-thinking model while offloading multi-step code/test authoring and compile-fix loops to local Qwen4-35B-A3B on the RTX 5090.
+description: Use when the user prepends `/local-qwen`, `$local-qwen`, or `use local-qwen:` (or asks to delegate implementation/coding loops to local Qwen4 on the 5090) alongside multi-ticket maintainer workflows (`pr-audit`, `iss-audit`, `github-resolution`, `post-refactor`, `deepwork`) or multi-step coding tasks in Claude Code, Codex, or Antigravity.
 ---
 
 # Local Qwen4 Delegation Modifier (`local-qwen`)
