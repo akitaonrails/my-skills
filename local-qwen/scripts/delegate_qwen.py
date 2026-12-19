@@ -118,6 +118,12 @@ def build_opencode_config(base_url: str, timeout_s: int) -> dict:
                         "tool_call": True,
                         "limit": {"context": 524288, "output": 32768},
                     },
+                    "muse-glimmer-1.5-30b-1m": {
+                        "name": "Muse Glimmer 1.5 30B 1M Context (1M nvfp4 KV, RTX 5090)",
+                        "reasoning": True,
+                        "tool_call": True,
+                        "limit": {"context": 1048576, "output": 32768},
+                    },
                 },
             },
             "llamacpp-5090": {

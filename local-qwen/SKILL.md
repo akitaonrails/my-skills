@@ -119,8 +119,10 @@ EOF
 ```
 
 - Default model is `basalt-5090/muse-glimmer-1.5-30b-nvfp4` (`512K` `int8` KV,
-  `4` continuous-batching slots, `1800 s` idle-unload); `delegate_qwen.py` still
-  accepts `--model` overrides if targeting another local endpoint.
+  `4` continuous-batching slots, parallel tool-call grammar, `1800 s`
+  idle-unload); for ultra-long single-repo or huge-log Work Orders up to `1M`
+  tokens, pass `--model basalt-5090/muse-glimmer-1.5-30b-1m` (`1,048,576`
+  `nvfp4` KV).
 
 ## 4. Mandatory Reviewer Sign-Off After Every Worker Call
 
