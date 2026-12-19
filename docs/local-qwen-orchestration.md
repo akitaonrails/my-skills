@@ -57,3 +57,10 @@ Even though 3 of the 4 items were clean PRs merged directly by Opus and only 1 i
 - **Single-slot GPU serialization (`fcntl.flock` on `/tmp/llamacpp-5090-qwen4.lock`):** `llama-server` runs `--parallel 1` to fit a 380K KV cache in 32 GB VRAM, so local workers never run concurrently or thrash each other's prefix cache.
 - **Standalone OpenCode isolation (`--standalone --archived --auto`, `mcp: {}`):** avoids loading global MCP schemas (`~3.5k` vs `19k` cold prompt tokens), disables `task`/`web*` inside the worker, and keeps scripted sessions out of interactive OpenCode history.
 - **Out-of-repo, secret-scrubbed logs:** full NDJSON streams and metrics land under `/tmp/local-qwen/<timestamp>-<task-id>/` with API-key/token regex redaction.
+
+## 2026-12-19 Worker Upgrade: `Muse Glimmer 1.5` (`30B NVFP4` + `DFlash-2`, Basalt `v0.10-dev`)
+
+The local RTX 5090 container behind `http://127.0.0.1:8080/v1` was upgraded from `Qwen4-35B-A3B UD-IQ4_NL` (`llama.cpp`) to **`Muse Glimmer 1.5` (`30B` dense `NVFP4` + `DFlash-2` 16-token block speculation on Basalt `v0.10-dev`, `basalt-5090/muse-glimmer-1.5-30b-nvfp4`)**:
+- **`100.0 / 100` (`99.96` unrounded) on `benchmark-v3` in `30.7 min` (`292k` tokens)** vs Qwen4's `99.9` in `63.0 min` (`747k` tokens), and `4.2 min` vs `18.7 min` on the 3× Hard Canary (`297–343 tok/s` canary decode, `437 tok/s` peak on code/tool turns).
+- **`524,288` (`512K`) `int8` KV cache** (`~715K` Qwen4-equivalent tokens), `4` continuous-batching slots (`max-running: 4`), dynamic image + video vision, lazy on-demand startup (`0 MB` idle VRAM), and `1800 s` automatic idle unload (`~9.1 GiB` free desktop VRAM while loaded).
+- `delegate_qwen.py` now defaults to `basalt-5090/muse-glimmer-1.5-30b-nvfp4` while retaining `llamacpp-5090/*` definitions for `--model` overrides.

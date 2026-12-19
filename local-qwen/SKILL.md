@@ -1,6 +1,6 @@
 ---
 name: local-qwen
-description: Use when the user prepends `/local-qwen`, `$local-qwen`, or `use local-qwen:` (or asks to delegate implementation/coding loops to local Qwen4 on the 5090) alongside multi-ticket maintainer workflows (`pr-audit`, `iss-audit`, `github-resolution`, `post-refactor`, `deepwork`) or multi-step coding tasks in Claude Code, Codex, or Antigravity.
+description: Use when the user prepends `/local-qwen`, `$local-qwen`, or `use local-qwen:` (or asks to delegate implementation/coding loops to the local 5090 LLM — Muse Glimmer 1.5 / Qwen4) alongside multi-ticket maintainer workflows (`pr-audit`, `iss-audit`, `github-resolution`, `post-refactor`, `deepwork`) or multi-step coding tasks in Claude Code, Codex, or Antigravity.
 ---
 
 # Local Qwen4 Delegation Modifier (`local-qwen`)
@@ -11,15 +11,19 @@ not replace domain skills like `pr-audit`, `iss-audit`, `github-resolution`,
 skill normally, while applying the division of labor below.
 
 You are the commercial deep-thinking **Orchestrator and Reviewer** (Opus/Fable,
-Codex/Sol/Astra, Antigravity/Neon/Carbon). Local `Qwen4-35B-A3B UD-IQ4_NL`
-(380K context, ~204 tok/s, $0 marginal token cost) runs on the RTX 5090 behind
-`http://127.0.0.1:8080/v1` via `~/.agents/skills/local-qwen/scripts/delegate_qwen.py`.
+Codex/Sol/Astra, Antigravity/Neon/Carbon). Local **`Muse Glimmer 1.5` (`30B`
+dense `NVFP4` + `DFlash-2` on Basalt `v0.10-dev`)** (`512K` `int8` KV,
+`297–343 tok/s` / `437 tok/s` peak, $0 marginal token cost — upgraded from
+`Qwen4-35B-A3B`) runs on the RTX 5090 behind `http://127.0.0.1:8080/v1` via
+`~/.agents/skills/local-qwen/scripts/delegate_qwen.py`.
 
-Qwen4 excels at **bounded, single-ticket coding and test-runner loops** (`99.9`
-on `benchmark-v3`, 1:1 code parity with Opus on `ai-memory` Rust fixes), and
-drifts on **long-horizon multi-ticket sessions**, ambiguous priorities, and
-cross-branch coordination. Keep global state, priorities, and trust decisions in
-your own head; hand Qwen4 one well-scoped Work Order at a time.
+The local 5090 worker excels at **bounded coding, multi-file subsystem slices,
+and test-runner loops** (`100.0` [`99.96`] on `benchmark-v3`, `2.05–4.4×` faster
+than Qwen4), while frontier models stay sharper on **open-ended multi-ticket
+maintainer triage**, ambiguous product priorities, untrusted contributor diffs,
+and cross-branch release coordination. Keep global state, priorities, and trust
+decisions in your own head; hand the local worker one well-scoped Work Order at
+a time.
 
 ## 0. Preflight Once at Session Start
 
@@ -114,9 +118,9 @@ Required changes:
 EOF
 ```
 
-- For extraordinarily precision-sensitive binary/math invariants under 192K
-  context, you may pass `--model llamacpp-5090/qwen4-35b-a3b-re-q8kv` (`q8_0` KV
-  preset); otherwise keep the default 380K `q4_0` model.
+- Default model is `basalt-5090/muse-glimmer-1.5-30b-nvfp4` (`512K` `int8` KV,
+  `4` continuous-batching slots, `1800 s` idle-unload); `delegate_qwen.py` still
+  accepts `--model` overrides if targeting another local endpoint.
 
 ## 4. Mandatory Reviewer Sign-Off After Every Worker Call
 

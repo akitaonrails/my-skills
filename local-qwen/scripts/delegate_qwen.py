@@ -31,8 +31,8 @@ import urllib.request
 from pathlib import Path
 
 DEFAULT_BASE_URL = "http://127.0.0.1:8080/v1"
-DEFAULT_MODEL = "llamacpp-5090/qwen4-35b-a3b-ud-iq4_nl"
-LOCK_FILE = Path("/tmp/llamacpp-5090-qwen4.lock")
+DEFAULT_MODEL = "basalt-5090/muse-glimmer-1.5-30b-nvfp4"
+LOCK_FILE = Path("/tmp/local-llm-5090.lock")
 DEFAULT_OUT_ROOT = Path("/tmp/local-qwen")
 
 SECRET_SHAPES = [
@@ -101,6 +101,25 @@ def build_opencode_config(base_url: str, timeout_s: int) -> dict:
             "websearch": "deny",
         },
         "provider": {
+            "basalt-5090": {
+                "npm": "@ai-sdk/openai-compatible",
+                "name": "Basalt (RTX 5090)",
+                "options": {
+                    "baseURL": base_url,
+                    "apiKey": "local",
+                    "timeout": timeout_ms,
+                    "headerTimeout": timeout_ms,
+                    "chunkTimeout": 300_000,
+                },
+                "models": {
+                    "muse-glimmer-1.5-30b-nvfp4": {
+                        "name": "Muse Glimmer 1.5 30B NVFP4 (512K int8 KV, RTX 5090)",
+                        "reasoning": True,
+                        "tool_call": True,
+                        "limit": {"context": 524288, "output": 32768},
+                    },
+                },
+            },
             "llamacpp-5090": {
                 "npm": "@ai-sdk/openai-compatible",
                 "name": "llama.cpp (RTX 5090)",
@@ -125,7 +144,7 @@ def build_opencode_config(base_url: str, timeout_s: int) -> dict:
                         "limit": {"context": 196608, "output": 32768},
                     },
                 },
-            }
+            },
         },
         "tool_output": {"max_lines": 500, "max_bytes": 24576},
     }

@@ -72,7 +72,7 @@ Last checked 2026-09-17 — humanizer 3.0.0 (up to date), oh-my-opencode-slim
 
 ## Notes & Assessments
 
-- [Hybrid Commercial-Orchestrator + Local-Qwen4 Workflow (`local-qwen`)](docs/local-qwen-orchestration.md) — prepending `/local-qwen` (`$local-qwen` / `use local-qwen:`) to `pr-audit` / `iss-audit` / `github-resolution` prompts across Claude Code, Codex, and Antigravity to keep judgment and reviews on frontier models while offloading multi-turn coding/test loops to local `Qwen4-35B-A3B` on the RTX 5090 (`-38%` commercial cost, `-46%` cached reads, `-26%` peak context in A/B testing).
+- [Hybrid Commercial-Orchestrator + Local-5090 Workflow (`local-qwen`)](docs/local-qwen-orchestration.md) — prepending `/local-qwen` (`$local-qwen` / `use local-qwen:`) to `pr-audit` / `iss-audit` / `github-resolution` prompts across Claude Code, Codex, and Antigravity to keep judgment and reviews on frontier models while offloading multi-turn coding/test loops to the local RTX 5090 worker (`Muse Glimmer 1.5 30B NVFP4` on Basalt `v0.10-dev`, `512K` `int8` KV, `300–437 tok/s`; originally benchmarked with `Qwen4-35B-A3B` at `-38%` commercial cost, `-46%` cached reads, `-26%` peak context).
 - [Assessment of `obra/superpowers` (`v7.0.2`)](docs/superpowers-assessment.md) — what was adopted into `my-skills`, what was skipped, and why.
 
 ## Rules
