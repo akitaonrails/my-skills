@@ -128,12 +128,35 @@ anything it finds, then re-run it. Only a clean post-audit unlocks the tag.
    repo uses it). If the project deploys from the mainline before tagging,
    follow `pr-post-audit`'s deploy→verify→tag order instead of tagging
    first.
+5. **Downstream package channels (mandatory before finishing):** check the
+   repo for downstream packaging definitions (`packaging/aur/`,
+   `packaging/**/PKGBUILD*`, `PKGBUILD*`, `dist/homebrew/`, etc.) that are NOT
+   already auto-published by the tag-driven CI workflow:
+   - **AUR (`packaging/aur/` or `PKGBUILD*`):** because AUR `PKGBUILD` and
+     `PKGBUILD-bin` checksums depend on the immutable GitHub Release tag
+     tarball and published binary assets, update them **immediately after**
+     step 4 publishes the GitHub Release (never skip or defer):
+     1. Bump `pkgver` (and reset `pkgrel=1`) in every `PKGBUILD` variant
+        (both `<pkg>` source and `<pkg>-bin` binary packages when both exist)
+        and update `sha256sums` from the actual published GitHub Release
+        tarball, `.sha256` files, and raw tagged `LICENSE`/`README.md`.
+     2. Validate real builds in a clean temporary directory (`makepkg -Ccf`)
+        on Arch hosts before pushing.
+     3. Regenerate `.SRCINFO` (`makepkg --printsrcinfo > .SRCINFO`), verify
+        sources (`makepkg --verifysource`), and push to
+        `ssh://aur@aur.archlinux.org/<pkg>.git` (use `./packaging/aur/publish.sh --push`
+        when the repo provides it). If either AUR package was flagged
+        out-of-date, run `ssh aur@aur.archlinux.org unflag <pkg>`.
+     4. Commit the updated `PKGBUILD*` files back to the main repository as
+        `chore(aur): bump to vX.Y.Z` and push so the in-repo source of truth
+        never drifts behind the tag.
 
 ## Phase 6: Verify and report
 
 Verify the released thing exists: tag visible on the remote, artifacts /
-package version resolvable (registry, release page, download URL), version
-endpoint answering if the project has one.
+package version resolvable (registry, release page, download URL, and
+downstream AUR `<pkg>` / `<pkg>-bin` git `.SRCINFO` at `pkgver = X.Y.Z` when
+applicable), version endpoint answering if the project has one.
 
 ## Phase 7: Reclaim the leftovers
 
@@ -179,7 +202,8 @@ Then report:
 - Commits since last release: <N> — pr-post-audit: <run clean | skipped (N ≤ 2)>
 - CI: <green on <SHA> (jobs) | full local gate, no hosted CI>
 - Tag: <tag> on <SHA> — published: <artifact links / release URL>
-- Verification: <tag on remote, artifact/version checks>
+- Downstream packages: <AUR (<pkg>, <pkg>-bin), Homebrew, crates.io/npm/etc., or "none">
+- Verification: <tag on remote, artifact/version checks, AUR git .SRCINFO check>
 - Cleanup: <what Phase 7 reclaimed: build dirs, node_modules, pr-* branches, /tmp scratch>
 ```
 
@@ -191,5 +215,9 @@ Then report:
 - Never release from a release branch that was not rebased/merged from
   `main`/`master` first.
 - Never rewrite published tags or release history.
+- Never leave in-repo AUR packages (`packaging/aur/`, `PKGBUILD*`) behind a
+  newly published release: a release of an AUR-packaged repo is incomplete
+  until both `<pkg>` and `<pkg>-bin` are bumped, validated, pushed to
+  `aur.archlinux.org`, and committed back to the repo.
 - A surprise (version mismatch, strategy ambiguity, unexpected commits in the
   range) is a stop-and-confirm, not a judgment call.
