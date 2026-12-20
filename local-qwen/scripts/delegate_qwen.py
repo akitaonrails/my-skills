@@ -87,7 +87,7 @@ def preflight_check(base_url: str, timeout_s: float = 3.0) -> tuple[bool, str]:
 
 
 def build_opencode_config(base_url: str, timeout_s: int) -> dict:
-    timeout_ms = max(timeout_s * 1000, 600_000)
+    timeout_ms = max(timeout_s * 1000, 1_800_000)
     return {
         "$schema": "https://opencode.ai/config.json",
         "autoupdate": False,
