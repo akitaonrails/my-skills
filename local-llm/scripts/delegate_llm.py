@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""Dispatch one bounded coding Work Order to local Qwen4-35B-A3B (RTX 5090) via OpenCode.
+"""Dispatch one bounded coding Work Order to the local RTX 5090 LLM via OpenCode.
 
 Built to be invoked by a commercial orchestrator (Claude Code, Codex, Antigravity)
 from a single Bash heredoc (`--stdin`). Enforces:
 1. Fast preflight check against http://127.0.0.1:8080/v1/models (<2s fail-fast if
-   the local llama.cpp container is stopped, without waking a sleeping model).
-2. Exclusive GPU file lock (/tmp/llamacpp-5090-qwen4.lock) so llama-server's
-   single 380K KV slot (--parallel 1) is never thrashed by overlapping workers.
+   the local Basalt / llama.cpp container is stopped, without waking a sleeping model).
+2. Exclusive GPU file lock (/tmp/local-llm-5090.lock) so the local 5090 server
+   is never thrashed by overlapping background workers.
 3. Lean isolated OpenCode config (`opencode run --standalone --archived --auto`)
    with empty MCP servers (`mcp.servers = {}`) and no web/subagent tools, keeping
-   Qwen4's cold system prompt around ~3.5k tokens and out of interactive history.
-4. Secret-scrubbed logs under /tmp/local-qwen/<timestamp>-<task-id>/ (never inside
+   the worker's cold system prompt around ~3.5k tokens and out of interactive history.
+4. Secret-scrubbed logs under /tmp/local-llm/<timestamp>-<task-id>/ (never inside
    the target repository) and a compact <2.2k-char stdout digest for the caller.
 
 Stdlib only. Python 3.10+.
@@ -33,7 +33,7 @@ from pathlib import Path
 DEFAULT_BASE_URL = "http://127.0.0.1:8080/v1"
 DEFAULT_MODEL = "basalt-5090/muse-glimmer-1.5-30b-nvfp4"
 LOCK_FILE = Path("/tmp/local-llm-5090.lock")
-DEFAULT_OUT_ROOT = Path("/tmp/local-qwen")
+DEFAULT_OUT_ROOT = Path("/tmp/local-llm")
 
 SECRET_SHAPES = [
     re.compile(r"sk-[A-Za-z0-9_-]{16,}"),
@@ -238,8 +238,8 @@ def git_snapshot(cwd: Path) -> str:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Delegate bounded implementation work to local Qwen4-35B-A3B.")
-    ap.add_argument("--preflight", action="store_true", help="Verify local llama.cpp endpoint and exit")
+    ap = argparse.ArgumentParser(description="Delegate bounded implementation work to the local RTX 5090 LLM.")
+    ap.add_argument("--preflight", action="store_true", help="Verify local 5090 OpenAI-compatible endpoint and exit")
     ap.add_argument("--cwd", help="Target git working directory (defaults to current working directory)")
     ap.add_argument("--task-id", default="task", help="Short slug, e.g. issue-2890 or pr-2949-test")
     ap.add_argument("--spec-file", help="Path to Markdown Work Order file")
@@ -257,7 +257,7 @@ def main() -> int:
         print(f"PREFLIGHT {'OK' if ok else 'UNAVAILABLE'}: {detail}")
         return 0 if ok else 1
     if not ok:
-        sys.stderr.write(f"LOCAL_QWEN_UNAVAILABLE: {detail} — fall back to implementing directly.\n")
+        sys.stderr.write(f"LOCAL_LLM_UNAVAILABLE: {detail} — fall back to implementing directly.\n")
         return 3
 
     cwd = Path(args.cwd or os.getcwd()).resolve()
@@ -294,7 +294,7 @@ def main() -> int:
         "--auto",
         "--format", "json",
         "-m", args.model,
-        "--title", f"qwen-worker-{safe_slug}",
+        "--title", f"local-worker-{safe_slug}",
     ]
     if args.resume_session:
         cmd += ["--session", args.resume_session]
@@ -382,10 +382,10 @@ def main() -> int:
         answer_excerpt = answer_excerpt[:2200] + "\n...[truncated; see answer.md]"
 
     print(
-        f"=== LOCAL QWEN4 WORKER RESULT ({args.task_id}) ===\n"
+        f"=== LOCAL LLM WORKER RESULT ({args.task_id}) ===\n"
         f"status: {status} | duration: {duration_s}s | steps: {parsed['steps']} | tools: {parsed['tool_uses']} | "
         f"session: {parsed['session_id']}\n"
-        f"qwen_tokens: in_uncached={parsed['tokens_in_uncached']} cache_read={parsed['tokens_cache_read']} "
+        f"worker_tokens: in_uncached={parsed['tokens_in_uncached']} cache_read={parsed['tokens_cache_read']} "
         f"out={parsed['tokens_out']} reasoning={parsed['tokens_reasoning']}\n"
         f"artifacts: {run_dir}\n\n"
         f"--- WORKER REPORT ---\n{answer_excerpt or '(no final text emitted)'}\n\n"
