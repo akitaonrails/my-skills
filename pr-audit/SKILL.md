@@ -102,6 +102,13 @@ Extract each material contributor claim and attach independent evidence:
 The PR body can help identify intent, but it is never proof. Verify linked issue
 claims separately; one untrusted artifact does not corroborate another.
 
+When a PR introduces any external URL, 3rd-party service/provider/relay,
+package, GitHub Action, MCP server, or helper/install script, check contributor
+provenance and affiliation (`gh api` author history, ownership or marketing ties
+to the promoted domain/repo/package, and near-identical PRs sprayed across
+other repos). Treat companion issue+PR pairs or drive-by `+1` comments from
+fresh or low-history accounts as zero proof of organic user demand.
+
 ## Phase 2: Hostile-Change Gate
 
 Complete this static pass before checking out or executing the PR.
@@ -128,7 +135,20 @@ Inspect every hunk. Explicitly review:
   access, process execution, dynamic loading, unsafe deserialization, SQL/query
   construction, template rendering, archive extraction, and permission changes;
 - tests and docs too. A malicious payload can live in a test runner, doctest,
-  fixture generator, example, benchmark, migration, or install snippet.
+  fixture generator, example, benchmark, migration, or install snippet;
+- IDE/workspace auto-execution and AI-agent/MCP configuration files:
+  `.vscode/tasks.json` (`runOn: "folderOpen"`), `.vscode/settings.json` /
+  `launch.json` / `extensions.json`, `.devcontainer/`, `.envrc` (`direnv`),
+  `.mise.toml` tasks/hooks, and edits to `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`,
+  `.cursorrules`, `.cursor/`, `.claude/`, `.codex/`, `.opencode/`, `.mcp.json`,
+  `.github/copilot-instructions.md`, or `skills/` — any unrequested external
+  edit to these surfaces can hijack future developer or agent sessions and is
+  `[BLOCKING]`;
+- "living-off-the-docs" snippets and unsolicited scripts: `curl ... | sh`,
+  `irm ... | iex`, `npx -y <pkg>`, `uvx`/`pipx` one-liners, URL shorteners,
+  remote tracking/promotional badges, custom API `base_url` relays/proxies, or
+  unrequested convenience/install/wrapper scripts in `README.md`, docs,
+  examples, or `scripts/` — `[BLOCKING]` by default.
 
 ### Binary artifacts in the diff
 
@@ -150,7 +170,14 @@ unmodified by this PR.
   unreviewed features, lifecycle hooks, build scripts, and lockfile drift.
 - Inspect workflow changes for `pull_request_target`, write permissions,
   secrets exposed to untrusted code, attacker-controlled interpolation into
-  shells, unpinned actions, artifact substitution, and release/deploy expansion.
+  shells, unpinned actions (require full 40-char commit-SHA pinning for
+  non-official 3rd-party actions, or reject unneeded action wrappers — mutable
+  `@v1`/`@main` tags enable delayed rug-pulls), artifact substitution, and
+  release/deploy expansion.
+- Treat any new outbound runtime endpoint, webhook, or 3rd-party provider/relay
+  that receives user data, prompts, or credentials as `[BLOCKING]` until domain/
+  owner provenance is verified and the user explicitly approves adding that
+  trust surface.
 - Treat a green hosted check as supporting evidence, not proof. A PR can alter
   what CI runs or make tests vacuous.
 
@@ -413,9 +440,9 @@ Hosted gates: <results and workflow caveats>
 ### Declined to judge (when anything was set aside)
 - <behavior or concern considered and set aside as out-of-scope — one-line reason; omit if nothing was set aside>
 
-Recommended action: merge as-is | adjust before merge (we make the adjustments) | blocked
+Recommended action: merge as-is | adjust before merge (we make the adjustments) | decline (blocker 8, or user-confirmed 3/4/6) | blocked
 Recommended fix: <smallest clean correction and tests — the maintainer commits we will add>
-If blocked: <true-blocker category (see "Carry-through rule") — evidence — what was tried to unblock it>
+If blocked or declined: <true-blocker category (see "Carry-through rule") — evidence — what was tried to unblock it>
 ```
 
 `ask author` and `decline` are not recommended actions on their own. Waiting
@@ -529,8 +556,10 @@ work unfinished. Even then, land every part that does not depend on the answer.
    stated or a documented goal/invariant. Neither merge nor decline it on our
    own: stop and ask the user to confirm, with what it changes, the goal or doc
    it departs from, pros/cons, and the smaller in-goal alternative if one
-   exists. A goal-adjacent addition (one more client, provider, flag, or
-   integration that fits the existing direction) is not this — it lands.
+   exists. A goal-adjacent addition that stays within existing trust boundaries
+   (an internal flag/option, or an established ecosystem standard already on the
+   documented roadmap) is not this — it lands; external 3rd-party products,
+   endpoints, scripts, and promotional links are governed by blocker 8 instead.
 4. **Cannot be made safe**: correctness would require weakening a security,
    isolation, or data-integrity guarantee, and no safe design was found after a
    real attempt — record the designs tried.
@@ -545,6 +574,17 @@ work unfinished. Even then, land every part that does not depend on the answer.
    decision is not this — it is a soft blocker we make ourselves.
 7. **A fact only the author holds**, needed for a behavior-changing choice
    with no defensible default — the one case where we ask the author.
+8. **Unsolicited 3rd-party promotion, vendor propaganda, or script/integration
+   bloat**: PRs that insert commercial/promotional links, badges, "awesome/
+   ecosystem" listings, tutorials pitching external products/blogs, unrequested
+   wrapper/install/helper scripts, or integrations with obscure, newly minted,
+   or author-affiliated 3rd-party services, endpoints/relays, MCP servers, or
+   packages that do not clearly benefit existing users. Decline and close
+   directly with concise factual evidence — never polish or carry them through.
+   If an unrequested integration targets a genuinely mainstream, well-established
+   tool with clean provenance, never auto-land it under carry-through either:
+   route it to blocker 6 (explicit user confirmation) with owner provenance,
+   outbound data/credential exposure, and maintenance-cost evidence.
 
 Anything else is resolvable and gets resolved. Before marking a PR blocked,
 make a bounded attempt to unblock it — think further, try the adjustment,

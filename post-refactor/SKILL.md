@@ -82,12 +82,26 @@ For touched implementation files, check:
 - regressions from changed behavior, defaults, serialization, migrations, auth,
   scope resolution, IO boundaries, or error handling
 - new `unwrap`, `expect`, `panic`, `unreachable`, broad catches, ignored errors,
-  or lossy fallbacks in runtime paths
-- duplicated helpers or repeated logic that should be consolidated
+  lossy fallbacks, collapsed error classes (blurring validation, domain, and
+  infrastructure failures), or errors missing diagnostic boundary context in
+  runtime paths
+- hidden side effects or command–query separation violations (functions that
+  both answer a question and mutate state, or hide mutation/I/O behind query
+  names)
+- mixed abstraction levels (domain policy tangled with raw I/O, framework glue,
+  or external/vendor payload shapes leaking past adapter boundaries)
+- duplicated helpers or repeated business rules/conditionals that should be
+  consolidated at the right level of meaning
 - over-abstraction: new traits/generics/public APIs that have only one real
   caller and no concrete need
-- magic values that should become named constants, config, or comments
-- stale comments/docs that no longer match behavior
+- signature and naming smells: boolean mode-switching parameters, `>3` loose
+  positional parameters where a cohesive value/options type belongs, or vague
+  placeholder names (`data`, `info`, `manager`, `helper`, `util`, `handle`,
+  `process`, `obj`, `FooService`/`FooManager` dumping grounds)
+- magic values/thresholds that should become named constants (without extracting
+  obvious local literals where inline is clearer)
+- stale comments/docs that no longer match behavior, or long "what-it-does"
+  comments compensating for unclear code that should be simplified instead
 - hidden coupling between modules or crates introduced by the refactor
 - data loss, destructive operations, auth bypass, secret leakage, or unsafe
   path/scope handling

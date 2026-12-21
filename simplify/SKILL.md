@@ -91,15 +91,18 @@ If you can't answer these, read more context first.
 
 Signals:
 
-- Deep nesting
-- Long functions with mixed responsibilities
+- Deep nesting (prefer guard clauses and intention-revealing predicate helpers)
+- Long functions with mixed responsibilities or mixed abstraction levels (high-level domain policy tangled with raw I/O, persistence, framework glue, or formatting)
+- Hidden side effects or command–query separation violations (functions that both answer a question and mutate state, or hide mutation/I/O behind query-style names)
 - Nested ternaries
-- Boolean flag arguments
-- Repeated conditionals
-- Generic or misleading names
-- Duplicated logic
+- Boolean mode-switching flag arguments (split into explicit intention-revealing functions) or `>3` loose positional parameters (group cohesive concepts into a value/options type)
+- Repeated conditionals across call sites
+- Vague placeholder names (`data`, `info`, `thing`, `manager`, `helper`, `util`, `handle`, `process`, `temp`, `obj`, or `FooService`/`FooManager` dumping-ground modules) unless mandated by an external protocol; non-predicate boolean names (prefer `is_*`, `has_*`, `can_*`, `*?` per language idiom)
+- Long explanatory comments describing *what* confusing code does instead of *why* (simplify or rename the code first; reserve comments for non-obvious constraints, tradeoffs, and protocol quirks)
+- Opaque magic literals/thresholds needing named constants (conversely, keep obvious local literals inline when extracting them hurts readability)
+- Duplicated domain logic or business rules (deduplicate at the right level of meaning without inventing premature abstractions for two superficially similar lines)
 - Dead code
-- Wrappers or abstractions that add no value
+- Pass-through wrappers or abstractions that add no value
 
 ### Step 3: Apply Changes Incrementally
 
@@ -122,12 +125,13 @@ After simplifying, confirm:
 - Project conventions still match
 - No behavior, error handling, or side effects changed
 
-## Guidance for This Repository
+## Language & Idiom Balance
 
-- Prefer straightforward TypeScript over clever compression
-- Preserve existing runtime behavior, tests, and hooks
-- Favor explicit names and smaller focused helpers when they improve readability
-- Keep refactors tightly scoped to the task or review feedback
+- Respect the target language's idioms, using them only when intent stays obvious at both the call site and the definition site
+- Avoid metaprogramming, reflection, macros, or custom DSL magic when plain functions and explicit data flow are clearer
+- Isolate external protocols and vendor shapes at clear boundaries so third-party specifics don't leak across domain code
+- Preserve existing runtime behavior, tests, error semantics, and hooks
+- Keep refactors tightly scoped to the task or review feedback — no drive-by churn
 
 ## Verification Checklist
 

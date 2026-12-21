@@ -108,9 +108,18 @@ Inspect:
   test infrastructure;
 - dependencies, registries, git/path sources, lockfiles, lifecycle/build
   scripts, vendored code, licenses, and advisories;
-- workflows, action permissions/pinning, `pull_request_target`, secret flow,
-  artifact provenance, release/deploy expansion, and attacker-controlled shell
+- workflows, action permissions/pinning (full commit-SHA pinning for
+  non-official 3rd-party actions), `pull_request_target`, secret flow, artifact
+  provenance, release/deploy expansion, and attacker-controlled shell
   interpolation;
+- IDE/workspace auto-execution files (`.vscode/`, `.devcontainer/`, `.envrc`,
+  `.mise.toml` hooks/tasks), AI-agent/MCP instruction and server files
+  (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.cursor*`, `.claude/`, `.codex/`,
+  `.opencode/`, `.mcp.json`, `.github/copilot-instructions.md`, `skills/`),
+  living-off-the-docs install commands (`curl | sh`, `npx -y`, URL shorteners,
+  tracking badges, custom API `base_url` relays), and any unsolicited 3rd-party
+  integration, wrapper script, or promotional link that slipped past individual
+  PR review;
 - authentication, authorization, capability checks, tenant/scope identity,
   input validation, injection, SSRF, path traversal/symlinks, deserialization,
   secret/log handling, cryptography, resource bounds, destructive operations,

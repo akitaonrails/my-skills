@@ -72,7 +72,10 @@ reviewed with evidence, or finding.
 - Bound subprocess time/output/resources and handle cancellation/cleanup.
 - Do not grant plugins/hooks more capabilities than required.
 - Treat compilers, macros, build scripts, package lifecycle hooks, test discovery,
-  and migrations as code execution.
+  migrations, IDE/workspace tasks (`.vscode/tasks.json`, `.devcontainer/`,
+  `.envrc`, `.mise.toml`), and AI-agent/MCP configs (`AGENTS.md`, `CLAUDE.md`,
+  `.cursor*`, `.claude/`, `.codex/`, `.opencode/`, `.mcp.json`, `skills/`) as
+  code or agent-instruction execution surfaces.
 - Verify update channels, checksums/signatures, rollback, and downgrade behavior.
 
 ## 6. Network and web
@@ -144,8 +147,8 @@ reviewed with evidence, or finding.
   package lifecycle hooks, vendored code, and licenses.
 - Investigate typosquatting, maintainer/provenance changes, stale/unmaintained
   packages, and advisories.
-- Keep CI permissions minimal and pin third-party actions according to project
-  policy.
+- Keep CI permissions minimal and pin non-official third-party actions to full
+  commit SHAs (mutable tags like `@v1` allow delayed rug-pulls).
 - Never run untrusted PR code with repository secrets or write tokens.
 - Audit `pull_request_target`, dynamic matrices, shell interpolation, artifact
   names/paths, caches, and reusable workflow inputs.
@@ -158,7 +161,10 @@ reviewed with evidence, or finding.
 
 These are leads, not proof. Determine intent and reachability.
 
-- New network destinations, DNS, telemetry, webhooks, tunnels, or uploads.
+- New network destinations, DNS, telemetry, webhooks, tunnels, uploads, custom
+  3rd-party API `base_url` relays/proxies, tracking badges, or "living-off-the-
+  docs" execution snippets (`curl | sh`, `irm | iex`, `npx -y`, URL shorteners)
+  and unsolicited wrapper/install scripts.
 - Credential/home/browser/cloud metadata discovery.
 - Shell/eval/dynamic loading or downloaded execution.
 - Base64/hex/compressed/encrypted blobs or staged decode-and-execute paths.

@@ -56,7 +56,7 @@ auto-update; re-check occasionally.
 | Component | Source | Where it lives | Update procedure |
 | --- | --- | --- | --- |
 | humanizer | [blader/humanizer](https://github.com/blader/humanizer) | vendored in this repo (`humanizer/`) | re-pull upstream, strip `.git`, run `python3 humanizer/scripts/validate-package.py` |
-| simplify | adapted from Addy Osmani's [agent-skills](https://github.com/addyosmani/agent-skills) | this repo (`simplify/`) | one-time adaptation; diff upstream manually when it drifts |
+| simplify | adapted from Addy Osmani's [agent-skills](https://github.com/addyosmani/agent-skills) + [markoa/clean-code-skill](https://github.com/markoa/clean-code-skill) heuristics | this repo (`simplify/`) | local adaptation; diff upstreams manually if needed |
 | codemap, clonedeps | oh-my-opencode-slim heritage | this repo | local forks — no upstream sync |
 | oh-my-opencode-slim | npm `oh-my-opencode-slim` | opencode plugin (`~/.config/opencode/opencode.json`) + config skill in `~/.config/opencode/skills/` | `opencode plugin oh-my-opencode-slim` run from a non-repo dir (it writes local scope otherwise), restart opencode |
 | opencode-openai-codex-auth | npm | opencode plugin | same as above |
@@ -74,6 +74,7 @@ Last checked 2026-09-17 — humanizer 3.0.0 (up to date), oh-my-opencode-slim
 
 - [Hybrid Commercial-Orchestrator + Local-5090 Workflow (`local-llm`)](docs/local-llm-orchestration.md) — prepending `/local-llm` (`$local-llm` / `use local-llm:`) to `pr-audit` / `iss-audit` / `github-resolution` or porting-queue prompts across Claude Code, Codex, and Antigravity to keep judgment and reviews on frontier models while offloading multi-turn coding/test loops to the local RTX 5090 worker (`Muse Glimmer 1.5 30B NVFP4` on Basalt `v0.10-dev`, `512K` `int8` KV, `300–437 tok/s`; originally benchmarked as `local-qwen` with `Qwen4-35B-A3B` at `-38%` commercial cost, `-46%` cached reads, `-26%` peak context).
 - [Assessment of `obra/superpowers` (`v7.0.2`)](docs/superpowers-assessment.md) — what was adopted into `my-skills`, what was skipped, and why.
+- [Assessment of `markoa/clean-code` & Maintainer Ticket-Security Hardening](docs/clean-code-and-ticket-security-assessment.md) — clean-code heuristics folded into `simplify` / `post-refactor` / `github-resolution`, plus defenses in `pr-audit` / `iss-audit` against bot spam, trojan scripts, and 3rd-party product propaganda.
 
 ## Rules
 

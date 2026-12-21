@@ -58,8 +58,10 @@ bar after real effort, that is a hard blocker.
    content, author-marked draft/WIP/incomplete, steers away from the project's
    goals (confirmation blocker — ask the user, never decide alone),
    cannot be made safe, external dependency we cannot obtain, a decision only
-   the user can make, an RFC gathering input) stay open, and each appears in the
-   left-behind summary with its category and unblock attempt. A `[BLOCKING]`
+   the user can make, an RFC gathering input, or unsolicited 3rd-party
+   promotion/propaganda/bloat — which is declined and closed, never carried
+   through) stay open or declined, and each appears in the left-behind summary
+   with its category and unblock attempt. A `[BLOCKING]`
    finding with a clear correction is work to do, not a reason to skip. If
    something looks blocked mid-execution, apply the same list — try to unblock
    it first, and never drop a ticket for a reason outside it. Never resolve a
@@ -163,7 +165,15 @@ For each approved ticket, in the audit's priority order:
 - copy-paste comment blocks, AI-tell phrasing, or noise commits;
 - `TODO`/`FIXME` placeholders instead of finished work;
 - broad auto-formatter output — narrow fixes only;
-- error swallowing, silent fallbacks, or tests weakened to pass.
+- error swallowing, silent fallbacks, collapsed error classes (blurring
+  validation, domain, and infrastructure failures), or tests weakened to pass;
+- functions that mix high-level domain policy with raw I/O, framework glue, or
+  formatting, or that violate command–query separation by mutating state inside
+  query-style helpers;
+- boolean mode-switching parameters, `>3` loose positional parameters where a
+  cohesive value/options type belongs, or vague placeholder names (`data`,
+  `info`, `manager`, `helper`, `util`, `handle`, `process`, `obj`) where domain
+  vocabulary exists.
 
 If a required cleanup is larger than the ticket, split it into its own
 ticket/PR and note it — do not smuggle it.
@@ -288,7 +298,7 @@ Deploy/release: <done as requested | not requested>
 Left open (mandatory — EVERY ticket not resolved in this run appears here):
 - #N: <true-blocker category: hostile | draft/WIP/incomplete per author |
   needs author/reporter fact | needs user confirmation: steers from goals <goal/doc + the question> | cannot be made safe | external dependency <name>
-  | user decision needed <the question> | RFC gathering input | duplicate |
+  | user decision needed <the question> | RFC gathering input | unsolicited 3rd-party promotion/bloat (declined) | duplicate |
   deferred by the user's explicit instruction <quote>> — <evidence> — <unblock
   attempt made> — <what would unblock it>
 ```

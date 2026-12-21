@@ -10,7 +10,11 @@ focuses on readability, maintainability, and reducing unnecessary complexity.
 ## Source
 
 Adapted from Addy Osmani's
-[`code-simplification` skill](https://github.com/addyosmani/agent-skills/blob/main/skills/code-simplification/SKILL.md).
+[`code-simplification` skill](https://github.com/addyosmani/agent-skills/blob/main/skills/code-simplification/SKILL.md),
+with language-agnostic clean-code signals (command–query separation, signature
+hygiene, placeholder-name bans, comment-smell and literal balance) incorporated
+from Marko Anastasov's
+[`clean-code` skill](https://github.com/markoa/clean-code-skill).
 
 ## Installation
 

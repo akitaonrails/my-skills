@@ -57,6 +57,7 @@ Even though 3 of the 4 items were clean PRs merged directly by Opus and only 1 i
 - **Single-slot GPU serialization (`fcntl.flock` on `/tmp/local-llm-5090.lock`):** serializes local workers so background delegates never thrash VRAM or prefix caches.
 - **Standalone OpenCode isolation (`--standalone --archived --auto`, `mcp: {}`):** avoids loading global MCP schemas (`~3.5k` vs `19k` cold prompt tokens), disables `task`/`web*` inside the worker, and keeps scripted sessions out of interactive OpenCode history (preventing 600K-token multi-day context bloat).
 - **Out-of-repo, secret-scrubbed logs:** full NDJSON streams and metrics land under `/tmp/local-llm/<timestamp>-<task-id>/` with API-key/token regex redaction.
+- **Untrusted-prose firewall:** Work Orders are written strictly in orchestrator-authored technical specs — raw untrusted issue/PR descriptions and comments are never pasted into the worker prompt.
 
 ## Worker Default: `Muse Glimmer 1.5` (`30B NVFP4` + `DFlash-2`, Basalt `v0.10-dev`)
 
