@@ -127,10 +127,13 @@ EOF
 ```
 
 - Default model is `basalt-5090/muse-glimmer-1.5-30b-nvfp4` (`512K` `int8` KV,
-  `4` continuous-batching slots, parallel tool-call grammar, `1800 s`
-  idle-unload); for ultra-long single-repo or huge-log Work Orders up to `1M`
-  tokens, pass `--model basalt-5090/muse-glimmer-1.5-30b-1m` (`1,048,576`
-  `nvfp4` KV).
+  `4` continuous-batching slots, parallel tool-call grammar, `900 s` idle-sleep /
+  `3600 s` idle-unload); for ultra-long single-repo or huge-log Work Orders up
+  to `1M` tokens, pass `--model basalt-5090/muse-glimmer-1.5-30b-1m` (`1,048,576`
+  `nvfp4` KV). For thorny algorithmic or subtle latent-bug Work Orders where
+  frontier-scale 763B MoE depth outweighs raw tok/s (`~22–43 tok/s` vs Glimmer's
+  `~300 tok/s`), pass `--model basalt-5090/deepseek-v4.1-flash-1214` (and raise
+  `--timeout 1800`).
 
 ## 4. Mandatory Reviewer Sign-Off After Every Worker Call
 

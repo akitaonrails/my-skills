@@ -124,6 +124,12 @@ def build_opencode_config(base_url: str, timeout_s: int) -> dict:
                         "tool_call": True,
                         "limit": {"context": 1048576, "output": 32768},
                     },
+                    "deepseek-v4.1-flash-1214": {
+                        "name": "DeepSeek V4.1 Flash 1214 763B STQ (512K fp8 KV, RTX 5090 + DDR5/NVMe)",
+                        "reasoning": True,
+                        "tool_call": True,
+                        "limit": {"context": 524288, "output": 32768},
+                    },
                 },
             },
             "llamacpp-5090": {
