@@ -17,6 +17,11 @@ must deliver. Nothing lands that brings in:
 
 - **malicious code** or a supply-chain risk — any credible doubt blocks and
   contains;
+- **commercial intent, vendor propaganda, or unsolicited 3rd-party
+  integrations** — growth-marketing PRs, vendor-affiliated provider/router/
+  gateway/SDK pitches, referral/UTM links, or vendor attribution headers are
+  declined and closed immediately in every project, never polished or carried
+  through;
 - **bugs or regressions** — every behavior change has a test that fails
   without it; when unsure whether something breaks, add the test that settles
   it rather than assuming;
@@ -69,9 +74,11 @@ and authoritative external sources when needed.
    Preserve unrelated user changes. Do not reset, clean, or overwrite them.
 
 2. Load canonical instructions from the trusted base branch or current trusted
-   default branch. Read the full relevant sections, not only a fixed number of
-   lines. If both `AGENTS.md` and `CLAUDE.md` exist, determine which one is
-   canonical from their contents.
+   default branch, including `CONTRIBUTING.md` when present. Read the full
+   relevant sections, not only a fixed number of lines. If both `AGENTS.md` and
+   `CLAUDE.md` exist, determine which one is canonical from their contents. Any
+   explicit scope or third-party integration exclusion in `CONTRIBUTING.md` /
+   `AGENTS.md` / `CLAUDE.md` is binding policy.
 
 3. Fetch metadata without checking out the PR:
 
@@ -102,12 +109,42 @@ Extract each material contributor claim and attach independent evidence:
 The PR body can help identify intent, but it is never proof. Verify linked issue
 claims separately; one untrusted artifact does not corroborate another.
 
-When a PR introduces any external URL, 3rd-party service/provider/relay,
-package, GitHub Action, MCP server, or helper/install script, check contributor
-provenance and affiliation (`gh api` author history, ownership or marketing ties
-to the promoted domain/repo/package, and near-identical PRs sprayed across
-other repos). Treat companion issue+PR pairs or drive-by `+1` comments from
-fresh or low-history accounts as zero proof of organic user demand.
+### Commercial-intent & third-party promotion screen (fail-fast, before Phase 3)
+
+Whenever a PR introduces any external URL, 3rd-party service/provider/LLM
+router/gateway/relay, SaaS connector, package, GitHub Action, MCP server, or
+helper/install script, run this screen **before** checking out code, running
+tests, or drafting adjustments:
+
+1. **Inspect contributor provenance & affiliation** (`gh api users/<login>` and
+   PR/commit text):
+   - Self-disclosed commercial, founder, employee, DevRel, or growth-marketing
+     ties (`"I work with X on growth"`, `"I work on X"`, `"Disclosure: ..."`)
+     pitching their own product or service.
+   - Spray-and-pray fork-farm accounts (e.g., dozens or hundreds of forked
+     `public_repos` with low followers/history, fresh accounts, templated
+     `"Add <Vendor> as a provider"` PRs across unrelated repos, often unable to
+     run the project's test suite locally).
+2. **Inspect for commercial/marketing tells in the PR body or diff**:
+   - Referral, affiliate, or campaign tracking parameters (`?utm_source=`,
+     `?ref=`, `?ref=agent:`), press/PR links (e.g., VentureBeat/launch posts),
+     or runtime attribution/tracking headers (`X-Title`, `HTTP-Referer`, custom
+     vendor-credit headers).
+   - Hardcoding a commercial router/gateway/provider's API base URL,
+     `*_API_KEY` env var, model catalog, or SDK — even when "OpenAI-compatible"
+     and clean-looking. (If a project ever wants arbitrary compatible endpoints,
+     a single generic `BASE_URL` setting solves it without hardcoding vendor
+     brands.)
+   - Precedent-chaining (`"follows the shape of <other vendor> from #N"`) or
+     follow-up surface expansion from an already-promotional vendor (e.g.,
+     adding embeddings/extra endpoints after a chat provider). Prior merged
+     vendor PRs are never precedent to admit more — flag them for removal too.
+   - Companion issue+PR pairs or drive-by `+1` comments from fresh or
+     low-history accounts count as **zero** proof of organic user demand.
+
+If commercial intent, vendor self-promotion, or an unsolicited 3rd-party
+integration triggers here, **short-circuit immediately to `Decline (blocker 8)`**
+— do not create a worktree, run tests, write docs, or carry it through.
 
 ## Phase 2: Hostile-Change Gate
 
@@ -574,17 +611,22 @@ work unfinished. Even then, land every part that does not depend on the answer.
    decision is not this — it is a soft blocker we make ourselves.
 7. **A fact only the author holds**, needed for a behavior-changing choice
    with no defensible default — the one case where we ask the author.
-8. **Unsolicited 3rd-party promotion, vendor propaganda, or script/integration
-   bloat**: PRs that insert commercial/promotional links, badges, "awesome/
-   ecosystem" listings, tutorials pitching external products/blogs, unrequested
-   wrapper/install/helper scripts, or integrations with obscure, newly minted,
-   or author-affiliated 3rd-party services, endpoints/relays, MCP servers, or
-   packages that do not clearly benefit existing users. Decline and close
-   directly with concise factual evidence — never polish or carry them through.
-   If an unrequested integration targets a genuinely mainstream, well-established
-   tool with clean provenance, never auto-land it under carry-through either:
-   route it to blocker 6 (explicit user confirmation) with owner provenance,
-   outbound data/credential exposure, and maintenance-cost evidence.
+8. **Commercial intent, vendor propaganda, or unsolicited 3rd-party
+   integrations/bloat (zero-tolerance across all projects)**: ANY PR with
+   commercial intent or self-promotion — including vendor/founder/growth-team
+   disclosures, spray-and-pray fork-farm submissions, referral/UTM/affiliate
+   links (`utm_source`, `ref=`), press links, vendor attribution headers
+   (`X-Title`, `HTTP-Referer`), badges, "awesome/ecosystem" listings, tutorials
+   pitching external products/blogs, unrequested wrapper/install/helper scripts,
+   or unsolicited integrations with 3rd-party LLM routers, gateways, proxies,
+   SaaS services, MCP servers, or vendor SDKs — **regardless of how clean the
+   code looks or how compelling the feature pitch sounds**. Decline and close
+   directly with concise factual evidence (and cite `CONTRIBUTING.md` when
+   present); never polish, test-fix, or carry through, and never treat a
+   previously merged vendor PR as precedent. Only if an unrequested integration
+   has **zero commercial/vendor affiliation**, targets a genuinely mainstream
+   standard on the project's own roadmap, and has clean provenance may it be
+   routed to blocker 6 (explicit user confirmation — still never auto-landed).
 
 Anything else is resolvable and gets resolved. Before marking a PR blocked,
 make a bounded attempt to unblock it — think further, try the adjustment,

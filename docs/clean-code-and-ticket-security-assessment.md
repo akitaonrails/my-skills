@@ -53,3 +53,11 @@ Rather than adding an always-on global `clean-code` skill that would overlap ~70
    - `iss-audit` now explicitly forbids adopting reporter-suggested 3rd-party packages, scripts, actions, or external services in a Fix Plan when stdlib or existing project dependencies suffice.
 5. **Second-order prompt-injection guard for local worker delegation (`[LOW-MEDIUM]`):**
    - [local-llm/SKILL.md](../local-llm/SKILL.md) now explicitly forbids pasting raw untrusted issue/PR prose, commit messages, or contributor comments into `delegate_llm.py` Work Orders.
+
+### 2026-12-25 Hardening (Zero-Tolerance Commercial-Intent Gate)
+
+After an automated wave of commercial LLM-router PRs (`Cheaper Inference`, `Hopscotch`, `MartLLM`, `TrustedRouter`) demonstrated precedent-chaining (`"follows the shape of #96"`), referral/UTM links (`?utm_source=`, `?ref=agent:`), runtime attribution headers (`X-Title`), and fork-farm accounts (100–600+ forked repos), Blocker 8 was tightened across `pr-audit`, `iss-audit`, `github-resolution`, and `pr-post-audit`:
+
+- Removed the `"that do not clearly benefit existing users"` loophole — commercial intent, vendor/growth affiliation, referral/UTM links, attribution headers, and unsolicited 3rd-party provider/router/gateway integrations are an unconditional `Decline` & close across all projects.
+- Added a fail-fast **Commercial-intent & third-party promotion screen** before Phase 3 in `pr-audit` (and in Phase 2 of `iss-audit`) so promotional tickets are closed immediately without worktrees, test runs, or polishing.
+- Added `CONTRIBUTING.md` loading in Phase 0 of `pr-audit` and `iss-audit`, direct close instructions in `github-resolution`, and a `[BLOCKING]` removal/revert check in `pr-post-audit` if any commercial integration slipped into a range.

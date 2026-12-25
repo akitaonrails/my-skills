@@ -117,9 +117,11 @@ Inspect:
   (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.cursor*`, `.claude/`, `.codex/`,
   `.opencode/`, `.mcp.json`, `.github/copilot-instructions.md`, `skills/`),
   living-off-the-docs install commands (`curl | sh`, `npx -y`, URL shorteners,
-  tracking badges, custom API `base_url` relays), and any unsolicited 3rd-party
-  integration, wrapper script, or promotional link that slipped past individual
-  PR review;
+  tracking badges, custom API `base_url` relays), and any commercial/promotional
+  3rd-party integration, LLM router/gateway, vendor SDK, UTM/referral link,
+  vendor attribution header (`X-Title`, `HTTP-Referer`), or wrapper script that
+  slipped past individual PR review — treat any such addition in the range as
+  `[BLOCKING]` requiring removal/revert before deploy or release;
 - authentication, authorization, capability checks, tenant/scope identity,
   input validation, injection, SSRF, path traversal/symlinks, deserialization,
   secret/log handling, cryptography, resource bounds, destructive operations,

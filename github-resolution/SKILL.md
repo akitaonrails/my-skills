@@ -23,6 +23,9 @@ must deliver. Nothing lands that brings in:
 
 - **malicious code** or a supply-chain risk — any credible doubt blocks and
   contains;
+- **commercial intent, vendor propaganda, or unsolicited 3rd-party
+  integrations** — tickets flagged under Blocker 8 are closed immediately
+  without checkout, tests, or polishing;
 - **bugs or regressions** — every behavior change has a test that fails
   without it; when unsure whether something breaks, add the test that settles
   it rather than assuming;
@@ -206,10 +209,16 @@ ticket/PR and note it — do not smuggle it.
   focused gate, re-check the hostile-change gate on the new head, then merge
   with the repo's normal strategy. Merging closes the PR — GitHub does that
   automatically; verify it did.
-- For `Needs info`/`Decline`/`Blocked`/`Duplicate` outcomes (true blockers
-  only): no code; post the audit's drafted response naming the blocker and
-  what would unblock it, so the ticket is not silently parked; close only when
-  the verdict says so. For a blocker 6 decision, ask the user in the batch
+- For `Decline` under **Blocker 8** (commercial intent, vendor propaganda, or
+  unsolicited 3rd-party integration/bloat): do not check out the branch, write
+  tests, or polish anything. Close the PR or issue directly (`gh pr close` /
+  `gh issue close`) with a concise factual comment stating the rejection reason
+  (and citing `CONTRIBUTING.md` when present) so the forge stays clean and no
+  snowball precedent forms.
+- For other `Needs info`/`Decline`/`Blocked`/`Duplicate` outcomes (true
+  blockers only): no code; post the audit's drafted response naming the blocker
+  and what would unblock it, so the ticket is not silently parked; close only
+  when the verdict says so. For a blocker 6 decision, ask the user in the batch
   report with the ready plan.
 - Keep PR/issue comments evidence-based and free of unverified claims.
 
